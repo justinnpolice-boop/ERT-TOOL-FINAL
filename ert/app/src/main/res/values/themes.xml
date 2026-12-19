@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.ERT" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#080D0A</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">#080D0A</item>
+        <item name="android:navigationBarColor">#080D0A</item>
+    </style>
+</resources>
