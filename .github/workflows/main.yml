@@ -1,0 +1,40 @@
+name: Build ERT APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build debug APK
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+        run: |
+          set -o pipefail
+          if [ -z "$MAPTILER_KEY" ]; then echo "::warning::Falta el secret MAPTILER_KEY: el mapa online no funcionara"; fi
+          gradle :app:assembleDebug --stacktrace 2>&1 | tee build.log
+      - name: Subir log (para diagnosticar fallos)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ERT-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
